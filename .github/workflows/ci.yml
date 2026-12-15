@@ -20,7 +20,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Install Rust
@@ -32,10 +32,18 @@ jobs:
         run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Clippy without the dashboard
+        run: cargo clippy --no-default-features --lib --bins --tests --locked -- -D warnings
       - name: Test
         run: cargo test --all-targets --locked
       - name: Docs
         run: cargo test --doc --locked
+      - name: README pictures still build
+        shell: bash
+        run: |
+          cargo build --bins --examples --locked
+          cargo run --example readme_media --locked -- target/media-check
+          ls -l target/media-check
 
   msrv:
     name: Minimum Rust (1.89)
@@ -54,7 +62,8 @@ jobs:
     name: DCO sign-off
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    if: github.event_name == 'pull_request'
+    # Dependabot's commits carry no sign-off; its pull requests are checked by review.
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

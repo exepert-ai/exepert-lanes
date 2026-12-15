@@ -1,51 +1,75 @@
-# exepert-lanes
+<p align="center">
+  <img src="https://raw.githubusercontent.com/exepert-ai/exepert-lanes/main/docs/media/top.svg" alt="exepert-lanes top: a live dashboard of four coding-agent sessions, one waiting on you" width="100%">
+</p>
 
-See what your coding agents are doing, live, from the files they already write.
+<h1 align="center">exepert-lanes</h1>
 
-`exepert-lanes` finds the Claude Code, Codex and ILMUcode sessions on your
-machine and turns each one into the same stream of events: prompts, tool calls,
-file edits with diffs, shell commands, background tasks, plans and to-dos,
-token use, retries and stops. It is a Rust library and a small CLI that prints
-JSON lines, so you can build dashboards, usage meters, notifications, HUDs or
-replays on top of it.
+<p align="center">
+  <b>See what your coding agents are doing, live.</b><br>
+  One read-only event stream from your Claude Code, Codex and ILMUcode sessions,<br>
+  a live terminal dashboard, and usage stats.
+</p>
 
-It only reads. It never writes to an agent's files, and it never opens their
-credential, certificate or settings files. A test checks that.
+<p align="center">
+  <a href="https://github.com/exepert-ai/exepert-lanes/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/exepert-ai/exepert-lanes/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://crates.io/crates/exepert-lanes"><img alt="crates.io" src="https://img.shields.io/crates/v/exepert-lanes.svg"></a>
+  <a href="https://docs.rs/exepert-lanes"><img alt="docs.rs" src="https://img.shields.io/docsrs/exepert-lanes"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-blue.svg"></a>
+</p>
 
-This is the code behind the Brain lanes, Live Diff and PLAN tracker in
-[EXEPERT Desktop](https://www.exepert.com/), taken out so others can use it.
+Running three agents at once and losing track of which one is waiting on you?
+`exepert-lanes` follows every session on your machine from the files the agents
+already write. No plugins, no proxies, no API keys. It only reads.
 
-## Agents
+- **`top`**: a live dashboard. Each session shows what it is doing, its plan
+  step, its tokens and its edits, and the ones waiting on you come first.
+- **`watch` and `read`**: the same events as JSON lines, for `jq`, scripts and alerts.
+- **`stats`**: tokens, active time, prompts, edits and commands, per day,
+  project, model or agent.
+- **A Rust library** if you're building your own tool on top.
 
-| Agent | Reads | Override |
-|---|---|---|
-| Claude Code | `~/.claude/projects/<project>/<session>.jsonl` (+ subagent transcripts) | `CLAUDE_CONFIG_DIR` |
-| Codex | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (`.jsonl.zst` archives with `read`) | `CODEX_HOME` |
-| ILMUcode | `~/.ilmucode/cli/db/db.sqlite`, opened read-only (an opencode-style store) | `EXEPERT_ILMU_HOME` |
-
-Want another agent? See [adding an adapter](docs/adding-an-adapter.md).
-Gemini CLI, opencode, Cursor, Aider, Amp and Cline are all open.
-
-## CLI
+## Install
 
 ```sh
-cargo install --git https://github.com/exepert-ai/exepert-lanes
+cargo install exepert-lanes          # build from source
+cargo binstall exepert-lanes         # or download a prebuilt binary
 ```
 
-```text
-exepert-lanes list  [--within <seconds>] [--json]
-exepert-lanes watch [--agent <name>]... [--history] [--diffs]
-exepert-lanes read  <file> [--diffs]
-```
+Prebuilt binaries for Windows, macOS (Apple silicon) and Linux (x86_64 and
+arm64) are on the [releases page](https://github.com/exepert-ai/exepert-lanes/releases).
+Building from source needs Rust 1.89 or newer and a C compiler, because SQLite
+is compiled in to read ILMUcode's store.
 
-- `list` shows the sessions written in the last hour (or `--within`), newest
-  first: agent, idle time, project, branch, title.
-- `watch` follows every session written in the last minute, and each new one
-  as it starts, printing one JSON object per line. Use `--history` to also get
-  what a session wrote before it was found, and `--diffs` to include every
-  edit's hunks.
-- `read` prints the events of one session file: a Claude Code transcript, or a
-  Codex rollout, archived or not.
+## A tour
+
+### `exepert-lanes top`
+
+The picture at the top of this page. One row per session written in the last
+minute, plus each new one as it starts.
+
+- **State.** A session can be waiting on you (◆), working (with what it is
+  doing: thinking, editing, running…), paused, done or idle. The ones waiting
+  on you come first.
+- **Plan step.** The step in progress, from the agent's own to-do list or plan.
+- **Feed.** The selected session's prompts, edits (±), commands ($) and plan
+  changes.
+- **Keys.** ↑/↓ select, Enter expands the feed, `a` filters by agent, `q` quits.
+
+### `exepert-lanes list`
+
+<img src="https://raw.githubusercontent.com/exepert-ai/exepert-lanes/main/docs/media/list.svg" alt="exepert-lanes list: four sessions with agent, idle time, project, branch and title" width="100%">
+
+Sessions written in the last hour (`--within <seconds>`), newest first. Add
+`--json` for JSON lines.
+
+### `exepert-lanes watch` and `read`
+
+<img src="https://raw.githubusercontent.com/exepert-ai/exepert-lanes/main/docs/media/read.svg" alt="exepert-lanes read: JSON lines for a prompt, activities, a plan and tool signals" width="100%">
+
+`watch` prints every event of every live session as one JSON object per line.
+`read <file>` does the same for one transcript or Codex rollout, archived or
+not. Add `--diffs` to include each edit's hunks. A few things to do with the
+output:
 
 ```sh
 # Every file an agent touches, as it happens
@@ -57,18 +81,62 @@ exepert-lanes watch | jq -r 'select(.stop_reason == "end_turn") | "\(.agent) don
 
 The output contains your prompts and commands. Keep it on your machine.
 
-### Output
+### `exepert-lanes stats`
 
-Every line is one object with `"type"`. Events also carry `"agent"`
-(`claude-code`, `codex`, `ilmucode`) and `"session"` (the file path, or the
-ILMUcode session id). Where the record says them, they also carry `"at_ms"`
-(ms since 1970), `"cwd"`, `"branch"` and `"subagent": true`.
+<img src="https://raw.githubusercontent.com/exepert-ai/exepert-lanes/main/docs/media/stats.svg" alt="exepert-lanes stats by project: sessions, active time, tokens, prompts, edits, lines and commands" width="100%">
+
+Covers the last 7 days by default (`--days <n>`). Rows are UTC days unless you
+choose `--by project`, `--by model` or `--by agent`. Add `--json` for one
+object per row.
+- Each reply counts its tokens once, even though Claude Code writes them again
+  on every part of the reply.
+- Active time leaves out pauses over five minutes, and adds up sessions that
+  ran at the same time.
+
+## How it works
+
+<img src="https://raw.githubusercontent.com/exepert-ai/exepert-lanes/main/docs/media/how-it-works.svg" alt="Agents' files go through one adapter each into a single SessionEvent stream, which feeds top, watch, read, stats and your own tool" width="100%">
+
+- **Reading.** Each agent has an adapter that tails the files it appends to,
+  remembers where it stopped, and turns new records into the same
+  `SessionEvent`s.
+- **Load.** It polls file lengths rather than watching files. That's cheap,
+  and it works the same on every OS.
+- **Read only.** Nothing is written, nothing is uploaded, and nothing touches
+  the network.
+- **Secrets.** Credential, certificate and settings files are never opened.
+  `tests/credential_paths.rs` plants a secret in each of them and checks it
+  never comes out. Prompts and commands pass through a scrubber that replaces
+  anything that looks like a key or token, and edits to files that look like
+  secrets (`.env*`, private keys, `credentials.*`) are marked `redacted` with no
+  diff.
+
+## Agents
+
+| Agent | Reads | Prompts | Plans | Edits | Commands | Tokens | Override |
+|---|---|:-:|:-:|:-:|:-:|:-:|---|
+| Claude Code | `~/.claude/projects/*/<session>.jsonl` and subagent transcripts | ✓ | ✓ | ✓ with diffs | ✓ | ✓ | `CLAUDE_CONFIG_DIR` |
+| Codex | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (`.zst` archives with `read`) | ✓ | ✓ | activity only | activity only | not yet | `CODEX_HOME` |
+| ILMUcode | `~/.ilmucode/cli/db/db.sqlite`, read-only (an opencode-style store) | ✓ | ✓ | activity only | ✓ | ✓ | `EXEPERT_ILMU_HOME` |
+
+Gemini CLI, opencode, Cursor, Aider, Amp and Cline aren't covered yet, and
+neither are Codex's token and command records. Each is a self-contained first
+contribution: see [adding an adapter](docs/adding-an-adapter.md) and the
+[open issues](https://github.com/exepert-ai/exepert-lanes/issues).
+
+## Output reference
+
+Every line is one object, starting with `"type"`.
+- Events also carry `"agent"` (`claude-code`, `codex`, `ilmucode`) and
+  `"session"` (the file path, or the ILMUcode session id).
+- Where the record says them, events also carry `"at_ms"` (ms since 1970),
+  `"cwd"`, `"branch"` and `"subagent": true`.
 
 | `type` | Fields |
 |---|---|
 | `lane` | A session was found: `title`, `project`, `branch`, `folder`, `began_ms` |
 | `gone` | A session was quiet for five minutes |
-| `prompt` | `text` (scrubbed: anything that looks like a key or token is replaced) |
+| `prompt` | `text` (scrubbed) |
 | `title` | `title` (only when it changes) |
 | `activity` | `activity` (`thinking`, `responding`, `planning`, `reading`, `researching`, `editing`, `running`, `delegating`, `tool`, `error`, `compacted`), `tool`, `model`, `usage` {`context`, `input`, `output`, `thinking`, `cache_write`, `cache_read`}, `stop_reason`, `tool_use_id` |
 | `edit` | `path`, `edit` (`create`, `update`, `edit`), `added`, `removed`, `redacted`, and with `--diffs` `hunks` [{`old_start`, `new_start`, `lines`}] |
@@ -77,16 +145,18 @@ ILMUcode session id). Where the record says them, they also carry `"at_ms"`
 | `task_finished` | `task_id`, `outcome`, `summary`, `exit_code`, `usage` |
 | `plan` | `plan` (`replace`, `advance`, `mark`, `todos`, `document`, `exit_plan`, `chapter`, `wrap_up`, `tool_detail`, `step_report`, `pull_request`), then `items` [{`text`, `status`}], `done`, `start`, `path`, `title`, ... |
 | `signal` | `signal` (`tool_done`, `interrupted`, `api_retry`, `compacted`), then `attempt`, `max`, `reason`, `pre_tokens`, `auto` |
+| `stats` | (`stats --json`) the group key (`day`, `project`, `model` or `agent`), `sessions`, `active_ms`, `prompts`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `edits`, `lines_added`, `lines_removed`, `commands` |
 
-Edits to files that look like secrets (`.env*`, private keys, `credentials.*`,
-`.npmrc` and the like) come through with `"redacted": true`, and their hunks
-are never printed.
+The JSON only gains fields between versions. Any other change goes in the
+[changelog](CHANGELOG.md).
 
 ## Library
 
 ```toml
 [dependencies]
-exepert-lanes = { git = "https://github.com/exepert-ai/exepert-lanes" }
+exepert-lanes = "0.1"
+# or, without the dashboard and its ratatui dependency:
+# exepert-lanes = { version = "0.1", default-features = false }
 ```
 
 ```rust
@@ -106,18 +176,29 @@ while let Some(report) = worker.recv_timeout(Duration::from_secs(60)) {
 }
 ```
 
-To drive the reading yourself, use `lanes::discover`, `lanes::open` and
-`Tail::read`. Each agent's own reader is in `claude_code`, `codex` and
-`ilmucode`. `json` holds the CLI's output format.
+- `dashboard::Dashboard` keeps the live state that `top` shows: state, plan
+  step, tokens, edits and feed per session. It has no terminal code, so it
+  works under any front end.
+- `stats::collect` and `stats::tally` do the counting behind `stats`.
+- To drive the reading yourself, use `lanes::discover`, `lanes::open` and
+  `Tail::read`. Each agent's own reader is in `claude_code`, `codex` and
+  `ilmucode`.
+- `json` holds the CLI's output format.
 
-Rust 1.89 or newer. ILMUcode support compiles SQLite in (rusqlite `bundled`),
-so building needs a C compiler. One is there on every usual setup.
+## The pictures in this README
+
+They come from made-up sessions, not anyone's real work. Rebuild them with:
+
+```sh
+cargo build --release --bins
+cargo run --release --example readme_media -- docs/media
+```
 
 ## Status
 
-0.1, pulled out of a desktop app. Expect the API to move before 1.0. The JSON
-output changes only by adding fields, and any change goes in the
-[changelog](CHANGELOG.md).
+Version 0.1, taken out of [EXEPERT](https://www.exepert.com/) Desktop, where the
+same code drives the Brain lanes and the PLAN tracker. Expect the Rust API to
+change before 1.0.
 
 ## Contributing
 

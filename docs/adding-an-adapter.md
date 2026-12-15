@@ -33,8 +33,9 @@ build the same one.
    - A tail type with `new(...)` and `read_new(&mut self) -> Vec<SessionEvent>`.
 2. **Kinds and keys.** Add a variant to `plan::AgentKind` and `lanes::LaneKey`.
    Fill in the new match arms: the compiler lists them in `lanes::discover`,
-   `lanes::open`, `lanes::peek`, `lanes::Tail::read`, `json::agent_name`, and
-   the `--agent` names in `src/bin/exepert-lanes.rs`.
+   `lanes::open`, `lanes::peek`, `lanes::Tail::read`, `json::agent_name`,
+   `tui::agent_name`, `tui::agent_color` and `tui::Ui::cycle_agent`, and the
+   `--agent` names in `src/bin/exepert-lanes.rs`.
 3. **Map records to events.** Use the events that already exist (`Prompt`,
    `Activity`, `Edit`, `Command`, `Task`, `Plan`, `Signal`, `Title`). If your
    agent has something none of them fits, say so in the issue before adding a
