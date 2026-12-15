@@ -40,12 +40,16 @@
 
 pub mod claude_code;
 pub mod codex;
+pub mod dashboard;
 pub mod ilmucode;
 pub mod json;
 pub mod lanes;
 pub mod plan;
 pub mod plan_records;
+pub mod stats;
 pub mod transcript;
+#[cfg(feature = "tui")]
+pub mod tui;
 
 pub use lanes::{LaneCommand, LaneKey, LaneMeta, LaneReport, LanesWorker};
 pub use plan::AgentKind;

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-label="How exepert-lanes works">
+<style>
+text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#d4d7dd}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;fill:#8a8f98}
+.h{font-size:15px;font-weight:700}
+.s{font-size:12px;fill:#8a8f98}
+.box{fill:#161920;stroke:#2a2e36}
+.line{stroke:#4a4f58;stroke-width:1.5;fill:none;marker-end:url(#a)}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a4f58"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="359" rx="12" fill="#0f1115" stroke="#2a2e36"/>
+<text x="32" y="40" class="s">THE FILES AGENTS ALREADY WRITE</text>
+<rect class="box" x="32" y="56" width="236" height="74" rx="8"/><circle cx="52" cy="80" r="5" fill="#d97757"/><text x="64" y="85" class="h">Claude Code</text><text x="48" y="112" class="m">~/.claude/projects/*.jsonl</text>
+<rect class="box" x="32" y="144" width="236" height="74" rx="8"/><circle cx="52" cy="168" r="5" fill="#10a37f"/><text x="64" y="173" class="h">Codex</text><text x="48" y="200" class="m">~/.codex/sessions/**/rollout-*</text>
+<rect class="box" x="32" y="232" width="236" height="74" rx="8"/><circle cx="52" cy="256" r="5" fill="#4f8cf7"/><text x="64" y="261" class="h">ILMUcode</text><text x="48" y="288" class="m">db.sqlite, opened read-only</text>
+<path class="line" d="M268 93 C 300 93, 300 180, 330 180"/><path class="line" d="M268 181 L 330 181"/><path class="line" d="M268 269 C 300 269, 300 182, 330 182"/>
+<text x="332" y="40" class="s">TAILED, NEVER WRITTEN</text>
+<rect x="332" y="120" width="250" height="124" rx="10" fill="#1b1f0a" stroke="#c8f000"/>
+<text x="352" y="152" class="h" style="fill:#c8f000">one SessionEvent stream</text>
+<text x="352" y="180" class="m" style="fill:#d4d7dd">prompt · edit (+/−) · command</text>
+<text x="352" y="200" class="m" style="fill:#d4d7dd">plan step · activity · tokens</text>
+<text x="352" y="220" class="m" style="fill:#d4d7dd">background task · retry · stop</text>
+<path class="line" d="M582 160 C 620 160, 620 82, 660 82"/><path class="line" d="M582 172 C 625 172, 625 148, 660 148"/><path class="line" d="M582 196 C 625 196, 625 214, 660 214"/><path class="line" d="M582 210 C 620 210, 620 282, 660 282"/>
+<text x="662" y="40" class="s">WHAT YOU GET</text>
+<rect class="box" x="662" y="56" width="266" height="52" rx="8"/><text x="680" y="79" class="h">exepert-lanes top</text><text x="680" y="98" class="s">live dashboard: who works, who waits on you</text>
+<rect class="box" x="662" y="122" width="266" height="52" rx="8"/><text x="680" y="145" class="h">watch · read</text><text x="680" y="164" class="s">JSON lines for jq, scripts, alerts</text>
+<rect class="box" x="662" y="188" width="266" height="52" rx="8"/><text x="680" y="211" class="h">stats</text><text x="680" y="230" class="s">tokens, active time, edits per day</text>
+<rect class="box" x="662" y="254" width="266" height="52" rx="8"/><text x="680" y="277" class="h">your tool</text><text x="680" y="296" class="s">the Rust library: LanesWorker, Dashboard</text>
+<text x="32" y="338" class="s">No network, no uploads. Credential and settings files are never opened (a test plants secrets there to prove it).</text>
+</svg>
