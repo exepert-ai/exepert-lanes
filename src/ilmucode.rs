@@ -952,6 +952,13 @@ pub(crate) mod tests {
     /// A small ILMUcode database with ILMUcode's own schema (the columns
     /// read here) and fake rows: a prompt, a thought, a TodoWrite list, a
     /// Bash call, a failed Read, an Explore subagent and the turn's end.
+    /// The folder the fixture's sessions work in, as the platform writes it.
+    const FIXTURE_DIR: &str = if cfg!(windows) {
+        r"C:\work\lecture-notes"
+    } else {
+        "/work/lecture-notes"
+    };
+
     pub(crate) fn fixture_home(name: &str) -> PathBuf {
         let home = scratch_dir(name);
         let db = database(&home);
@@ -999,8 +1006,8 @@ pub(crate) mod tests {
                 .execute(
                     "INSERT INTO session (id, project_id, parent_id, slug, directory, title, version,
                        time_created, time_updated, task_type)
-                     VALUES (?1, 'proj', ?2, 's', 'C:\\work\\lecture-notes', ?3, '0.16', ?4, ?5, ?6)",
-                    rusqlite::params![id, parent, title, created, updated, task],
+                     VALUES (?1, 'proj', ?2, 's', ?7, ?3, '0.16', ?4, ?5, ?6)",
+                    rusqlite::params![id, parent, title, created, updated, task, FIXTURE_DIR],
                 )
                 .unwrap();
         }
@@ -1127,9 +1134,15 @@ pub(crate) mod tests {
         assert_eq!(session_id(&key), Some("sess_abc"));
         assert_eq!(session_id(&database(&home)), None);
         assert_eq!(session_id(Path::new(r"C:\x\sessions\sess_abc")), None);
+        #[cfg(windows)]
         assert_eq!(
             plan_path(r"C:\work\repo", "sess_abc"),
             PathBuf::from(r"C:\work\repo\.ilmu\plans\plan-sess_abc.md")
+        );
+        #[cfg(not(windows))]
+        assert_eq!(
+            plan_path("/work/repo", "sess_abc"),
+            PathBuf::from("/work/repo/.ilmu/plans/plan-sess_abc.md")
         );
     }
 
