@@ -39,7 +39,7 @@ const CELL_W: f64 = 7.8;
 const LINE_H: f64 = 18.0;
 const FONT: &str = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 const WINDOW_BG: &str = "#0f1115";
-const WINDOW_EDGE: &str = "#2a2e36";
+const WINDOW_EDGE: &str = "#c8f000";
 const TEXT: &str = "#d4d7dd";
 const DIM: &str = "#8a8f98";
 const ACCENT: &str = "#c8f000";
@@ -983,7 +983,7 @@ fn terminal_svg(title: &str, screens: &[Screen], seconds: f64) -> String {
     let mut svg = String::new();
     let _ = write!(
         svg,
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{title}">"#
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{title}"><defs><pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".3"/></pattern></defs>"##
     );
     let _ = write!(
         svg,
@@ -1008,11 +1008,11 @@ fn terminal_svg(title: &str, screens: &[Screen], seconds: f64) -> String {
     svg.push_str("</style>");
     let _ = write!(
         svg,
-        r#"<rect x="0.5" y="0.5" width="{}" height="{}" rx="10" fill="{WINDOW_BG}" stroke="{WINDOW_EDGE}"/>"#,
+        r#"<rect x="0.5" y="0.5" width="{}" height="{}" rx="10" fill="{WINDOW_BG}" stroke="{WINDOW_EDGE}" stroke-opacity=".35"/>"#,
         width - 1.0,
         height - 1.0
     );
-    for (index, hex) in ["#ff5f57", "#febc2e", "#28c840"].iter().enumerate() {
+    for (index, hex) in ["#ff3ea5", "#febc2e", "#2de2e6"].iter().enumerate() {
         let _ = write!(
             svg,
             r#"<circle cx="{}" cy="17" r="6" fill="{hex}"/>"#,
@@ -1021,7 +1021,7 @@ fn terminal_svg(title: &str, screens: &[Screen], seconds: f64) -> String {
     }
     let _ = write!(
         svg,
-        r#"<text x="{}" y="21" fill="{DIM}" text-anchor="middle">{}</text>"#,
+        r#"<text x="{}" y="21" fill="{ACCENT}" text-anchor="middle">// {}</text>"#,
         width / 2.0,
         escape(title)
     );
@@ -1066,6 +1066,10 @@ fn terminal_svg(title: &str, screens: &[Screen], seconds: f64) -> String {
         }
         svg.push_str("</g>");
     }
+    let _ = write!(
+        svg,
+        r#"<rect width="{width}" height="{height}" rx="10" fill="url(#scan)"/>"#
+    );
     svg.push_str("</svg>\n");
     svg
 }
@@ -1094,7 +1098,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#d4d7dd}
 .line{stroke:#4a4f58;stroke-width:1.5;fill:none;marker-end:url(#a)}
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a4f58"/></marker></defs>
-<rect x="0.5" y="0.5" width="959" height="359" rx="12" fill="#0f1115" stroke="#2a2e36"/>
+<rect x="0.5" y="0.5" width="959" height="359" rx="12" fill="#0f1115" stroke="#c8f000" stroke-opacity=".35"/>
 <text x="32" y="40" class="s">THE FILES AGENTS ALREADY WRITE</text>
 <rect class="box" x="32" y="56" width="236" height="74" rx="8"/><circle cx="52" cy="80" r="5" fill="#d97757"/><text x="64" y="85" class="h">Claude Code</text><text x="48" y="112" class="m">~/.claude/projects/*.jsonl</text>
 <rect class="box" x="32" y="144" width="236" height="74" rx="8"/><circle cx="52" cy="168" r="5" fill="#10a37f"/><text x="64" y="173" class="h">Codex</text><text x="48" y="200" class="m">~/.codex/sessions/**/rollout-*</text>
