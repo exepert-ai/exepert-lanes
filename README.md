@@ -1,20 +1,17 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/exepert-ai/exepert-lanes/main/docs/media/top.svg" alt="exepert-lanes top: a live dashboard of four coding-agent sessions, one waiting on you" width="100%">
+  <img src="https://raw.githubusercontent.com/exepert-ai/exepert-lanes/main/docs/media/banner.svg" width="100%" alt="exepert-lanes: see what your coding agents are doing, live. A pixel watcher beside four live agent lanes, one waiting on you.">
 </p>
 
-<h1 align="center">exepert-lanes</h1>
-
 <p align="center">
-  <b>See what your coding agents are doing, live.</b><br>
   One read-only event stream from your Claude Code, Codex and ILMUcode sessions,<br>
   a live terminal dashboard, and usage stats.
 </p>
 
 <p align="center">
-  <a href="https://github.com/exepert-ai/exepert-lanes/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/exepert-ai/exepert-lanes/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://crates.io/crates/exepert-lanes"><img alt="crates.io" src="https://img.shields.io/crates/v/exepert-lanes.svg"></a>
-  <a href="https://docs.rs/exepert-lanes"><img alt="docs.rs" src="https://img.shields.io/docsrs/exepert-lanes"></a>
-  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-blue.svg"></a>
+  <a href="https://github.com/exepert-ai/exepert-lanes/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/exepert-ai/exepert-lanes/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=0b0c10&color=c8f000"></a>
+  <a href="https://crates.io/crates/exepert-lanes"><img alt="crates.io" src="https://img.shields.io/crates/v/exepert-lanes?style=for-the-badge&labelColor=0b0c10&color=c8f000"></a>
+  <a href="https://docs.rs/exepert-lanes"><img alt="docs.rs" src="https://img.shields.io/docsrs/exepert-lanes?style=for-the-badge&labelColor=0b0c10&color=2de2e6"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/LICENCE-MIT-2de2e6?style=for-the-badge&labelColor=0b0c10"></a>
 </p>
 
 Running three agents at once and losing track of which one is waiting on you?
@@ -28,7 +25,7 @@ already write. No plugins, no proxies, no API keys. It only reads.
   project, model or agent.
 - **A Rust library** if you're building your own tool on top.
 
-## Install
+## `// install`
 
 ```sh
 cargo install exepert-lanes          # build from source
@@ -40,12 +37,14 @@ arm64) are on the [releases page](https://github.com/exepert-ai/exepert-lanes/re
 Building from source needs Rust 1.89 or newer and a C compiler, because SQLite
 is compiled in to read ILMUcode's store.
 
-## A tour
+## `// tour`
 
 ### `exepert-lanes top`
 
-The picture at the top of this page. One row per session written in the last
-minute, plus each new one as it starts.
+<img src="https://raw.githubusercontent.com/exepert-ai/exepert-lanes/main/docs/media/top.svg" alt="exepert-lanes top: a live dashboard of four coding-agent sessions, one waiting on you" width="100%">
+
+One row per session written in the last minute, plus each new one as it
+starts.
 
 - **State.** A session can be waiting on you (◆), working (with what it is
   doing: thinking, editing, running…), paused, done or idle. The ones waiting
@@ -93,7 +92,7 @@ object per row.
 - Active time leaves out pauses over five minutes, and adds up sessions that
   ran at the same time.
 
-## How it works
+## `// how it works`
 
 <img src="https://raw.githubusercontent.com/exepert-ai/exepert-lanes/main/docs/media/how-it-works.svg" alt="Agents' files go through one adapter each into a single SessionEvent stream, which feeds top, watch, read, stats and your own tool" width="100%">
 
@@ -111,7 +110,7 @@ object per row.
   secrets (`.env*`, private keys, `credentials.*`) are marked `redacted` with no
   diff.
 
-## Agents
+## `// agents`
 
 | Agent | Reads | Prompts | Plans | Edits | Commands | Tokens | Override |
 |---|---|:-:|:-:|:-:|:-:|:-:|---|
@@ -124,7 +123,7 @@ neither are Codex's token and command records. Each is a self-contained first
 contribution: see [adding an adapter](docs/adding-an-adapter.md) and the
 [open issues](https://github.com/exepert-ai/exepert-lanes/issues).
 
-## Output reference
+## `// output`
 
 Every line is one object, starting with `"type"`.
 - Events also carry `"agent"` (`claude-code`, `codex`, `ilmucode`) and
@@ -150,7 +149,7 @@ Every line is one object, starting with `"type"`.
 The JSON only gains fields between versions. Any other change goes in the
 [changelog](CHANGELOG.md).
 
-## Library
+## `// library`
 
 ```toml
 [dependencies]
@@ -185,7 +184,7 @@ while let Some(report) = worker.recv_timeout(Duration::from_secs(60)) {
   `ilmucode`.
 - `json` holds the CLI's output format.
 
-## The pictures in this README
+## `// pictures`
 
 They come from made-up sessions, not anyone's real work. Rebuild them with:
 
@@ -194,18 +193,22 @@ cargo build --release --bins
 cargo run --release --example readme_media -- docs/media
 ```
 
-## Status
+The banner comes from the org's art script,
+[`profile/assets/make_art.py`](https://github.com/exepert-ai/.github/blob/main/profile/assets/make_art.py)
+(`python make_art.py banners <lanes docs/media> <runner docs/media>`).
+
+## `// status`
 
 Version 0.1, taken out of [EXEPERT](https://www.exepert.com/) Desktop, where the
 same code drives the Brain lanes and the PLAN tracker. Expect the Rust API to
 change before 1.0.
 
-## Contributing
+## `// contributing`
 
 Issues and pull requests are welcome. Sign off your commits (`git commit -s`,
 [DCO](https://developercertificate.org/)). The rules for adapters are in
 [docs/adding-an-adapter.md](docs/adding-an-adapter.md).
 
-## Licence
+## `// licence`
 
 MIT. See [LICENSE](LICENSE).

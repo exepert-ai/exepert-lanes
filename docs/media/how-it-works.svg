@@ -8,7 +8,7 @@ text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#d4d7dd}
 .line{stroke:#4a4f58;stroke-width:1.5;fill:none;marker-end:url(#a)}
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a4f58"/></marker></defs>
-<rect x="0.5" y="0.5" width="959" height="359" rx="12" fill="#0f1115" stroke="#2a2e36"/>
+<rect x="0.5" y="0.5" width="959" height="359" rx="12" fill="#0f1115" stroke="#c8f000" stroke-opacity=".35"/>
 <text x="32" y="40" class="s">THE FILES AGENTS ALREADY WRITE</text>
 <rect class="box" x="32" y="56" width="236" height="74" rx="8"/><circle cx="52" cy="80" r="5" fill="#d97757"/><text x="64" y="85" class="h">Claude Code</text><text x="48" y="112" class="m">~/.claude/projects/*.jsonl</text>
 <rect class="box" x="32" y="144" width="236" height="74" rx="8"/><circle cx="52" cy="168" r="5" fill="#10a37f"/><text x="64" y="173" class="h">Codex</text><text x="48" y="200" class="m">~/.codex/sessions/**/rollout-*</text>
