@@ -31,7 +31,7 @@ tui = ["dep:ratatui"]
 [dependencies]
 crossbeam-channel = "0.5.15"
 ruzstd = { version = "0.9.1", default-features = false, features = ["std"] }
-rusqlite = { version = "0.41.1", default-features = false, features = ["bundled"] }
+rusqlite = { version = "0.44.0", default-features = false, features = ["bundled"] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.145", features = ["preserve_order"] }
 ratatui = { version = "0.30.2", optional = true, default-features = false, features = ["crossterm", "layout-cache"] }
